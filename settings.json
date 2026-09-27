@@ -101,6 +101,16 @@
     },
   },
   "lsp": {
+    "sqls": {
+      "initialization_options": {
+        "connections": [
+          {
+            "driver": "mysql",
+            "dataSourceName": "root@tcp(127.0.0.1:3306)/"
+          }
+        ]
+      }
+    },
     "clangd": {
       "binary": {
         "arguments": [
@@ -141,6 +151,16 @@
             "parameterNames": {
               "enabled": "all"
             }
+          },
+          "completion": {
+            "filteredTypes": [
+              "java.lang.StrictMath",
+              "java.awt.*",
+              "com.sun.*",
+              "sun.*",
+              "jdk.*",
+              "org.graalvm.*"
+            ]
           }
         }
       }

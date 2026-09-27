@@ -36,6 +36,11 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 The script creates a backup of `%APPDATA%\Zed` before installing configuration files.
 
+To set up the minimal lightweight MySQL lab environment (no XAMPP):
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup-mysql.ps1
+```
+
 ---
 
 ## Keybindings
@@ -44,6 +49,7 @@ The script creates a backup of `%APPDATA%\Zed` before installing configuration f
 
 | Shortcut | Command | Function |
 | :--- | :--- | :--- |
+| `Space s` / `Space m` | `task::Spawn` | Run active MySQL query file (`mysql -u root -D lab_demo -t`) |
 | `Space b` | `task::Spawn` | Insert boilerplate matching active file type (Rust / Java / C++ / Python) |
 | `Space r` | `task::Spawn` | Compile and run active Rust file (`cargo run` if `Cargo.toml`, else `rustc`) |
 | `Space j` | `task::Spawn` | Run active Java file (`java` on Windows, `javac` + `java` on Linux) |

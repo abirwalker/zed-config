@@ -40,7 +40,7 @@ $snippetsDest = Join-Path $ZedConfigDir 'snippets'
 if (Test-Path $snippetsSrc) {
     New-Item -ItemType Directory -Force -Path $snippetsDest | Out-Null
     Copy-Item "$snippetsSrc\*" $snippetsDest -Force -Recurse
-    Write-Host "[+] Installed custom snippets (java / cpp)" -ForegroundColor Green
+    Write-Host "[+] Installed custom snippets (java / cpp / sql)" -ForegroundColor Green
 }
 
 # 5. Check JAVA_HOME

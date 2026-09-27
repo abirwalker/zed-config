@@ -69,6 +69,16 @@
             "parameterNames": {
               "enabled": "all"
             }
+          },
+          "completion": {
+            "filteredTypes": [
+              "java.lang.StrictMath",
+              "java.awt.*",
+              "com.sun.*",
+              "sun.*",
+              "jdk.*",
+              "org.graalvm.*"
+            ]
           }
         }
       }

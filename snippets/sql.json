@@ -1,0 +1,42 @@
+{
+  "Create & Use Database": {
+    "prefix": "cdb",
+    "body": [
+      "CREATE DATABASE IF NOT EXISTS ${1:lab1};",
+      "USE ${1:lab1};",
+      "",
+      "$0"
+    ],
+    "description": "Create database if not exists and switch to it"
+  },
+  "Create Table": {
+    "prefix": "ct",
+    "body": [
+      "CREATE TABLE IF NOT EXISTS ${1:students} (",
+      "    id INT AUTO_INCREMENT PRIMARY KEY,",
+      "    ${2:name} VARCHAR(100) NOT NULL,",
+      "    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+      ");",
+      "",
+      "$0"
+    ],
+    "description": "Create table with auto-increment primary key"
+  },
+  "Insert Into Table": {
+    "prefix": "ins",
+    "body": [
+      "INSERT INTO ${1:table_name} (${2:col1, col2})",
+      "VALUES (${3:'val1', 'val2'});",
+      "$0"
+    ],
+    "description": "Insert row into table"
+  },
+  "Select All": {
+    "prefix": "sel",
+    "body": [
+      "SELECT * FROM ${1:table_name};",
+      "$0"
+    ],
+    "description": "Select all from table"
+  }
+}

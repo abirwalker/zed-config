@@ -1,5 +1,12 @@
 [
   {
+    "label": "Run MySQL File",
+    "command": "$bin = 'C:\\Users\\shahm\\AppData\\Local\\mysql\\bin'; if (-not (Get-Process -Name mysqld -ErrorAction SilentlyContinue)) { & \"$bin\\mysql-start.cmd\" }; $txt = (Get-Content \"$ZED_FILE\" -Raw -ErrorAction SilentlyContinue); if ($txt -match '(?i)\\buse\\s+([a-zA-Z0-9_]+)') { Get-Content \"$ZED_FILE\" | & \"$bin\\mysql.exe\" -u root -t } else { $db = 'lab_demo'; $cfg = Join-Path \"$ZED_DIRNAME\" '.sqls.yml'; if (Test-Path $cfg) { if ((Get-Content $cfg -Raw) -match 'dataSourceName:[^/\\n\\r]*/([a-zA-Z0-9_]+)') { $db = $matches[1] } }; Get-Content \"$ZED_FILE\" | & \"$bin\\mysql.exe\" -u root -D \"$db\" -t }",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
     "label": "C++: Compile & Run Active File",
     "command": "g++ -std=c++23 \"$ZED_FILE\" -o \"$ZED_DIRNAME\\$ZED_STEM.exe\"; if ($?) { & \"$ZED_DIRNAME\\$ZED_STEM.exe\" }",
     "use_new_terminal": false,
