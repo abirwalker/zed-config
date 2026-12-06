@@ -1,32 +1,11 @@
 [
   {
-    "label": "C++: Compile & Run Active File",
-    "command": "g++ -std=c++20 \"$ZED_FILE\" -o \"$ZED_DIRNAME/$ZED_STEM\" && \"$ZED_DIRNAME/$ZED_STEM\"",
-    "use_new_terminal": false,
-    "allow_concurrent_runs": true
-  },
-  {
-    "label": "Run Python File",
-    "command": "python3",
-    "args": [
-      "${ZED_FILE}"
-    ],
+    "label": "Run Active File",
+    "command": "bash \"$HOME/.config/zed/scripts/run.sh\" \"$ZED_FILE\"",
+    "save": "all",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
-  },
-  {
-    "label": "Run Java File",
-    "command": "v=$(java -version 2>&1 | sed -n 's/.*version \"\\([0-9]*\\).*/\\1/p'); if [ \"$v\" = \"1\" ] || [ -z \"$v\" ] || [ \"$v\" -lt 11 ] 2>/dev/null; then javac -encoding UTF-8 \"$ZED_FILE\" -d \"$ZED_DIRNAME\" && java -cp \"$ZED_DIRNAME\" \"$ZED_STEM\"; else java \"$ZED_FILE\"; fi",
-    "use_new_terminal": false,
-    "allow_concurrent_runs": false,
-    "reveal": "always"
-  },
-  {
-    "label": "Rust: Compile & Run Active File",
-    "command": "if [ -f \"Cargo.toml\" ]; then if [ \"$ZED_STEM\" = \"main\" ]; then cargo run; else cargo run --bin \"$ZED_STEM\" 2>/dev/null || (rustc \"$ZED_FILE\" -o \"$ZED_DIRNAME/$ZED_STEM\" && \"$ZED_DIRNAME/$ZED_STEM\"); fi; else rustc \"$ZED_FILE\" -o \"$ZED_DIRNAME/$ZED_STEM\" && \"$ZED_DIRNAME/$ZED_STEM\"; fi",
-    "use_new_terminal": false,
-    "allow_concurrent_runs": true
   },
   {
     "label": "Generate Boilerplate",

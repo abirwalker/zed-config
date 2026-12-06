@@ -40,10 +40,21 @@ $snippetsDest = Join-Path $ZedConfigDir 'snippets'
 if (Test-Path $snippetsSrc) {
     New-Item -ItemType Directory -Force -Path $snippetsDest | Out-Null
     Copy-Item "$snippetsSrc\*" $snippetsDest -Force -Recurse
-    Write-Host "[+] Installed custom snippets (java / cpp / sql)" -ForegroundColor Green
+    # Zed may label .sh buffers "Shell Script" or "Bash"; install both names.
+    Copy-Item (Join-Path $snippetsSrc 'shell script.json') (Join-Path $snippetsDest 'bash.json') -Force
+    Write-Host "[+] Installed custom snippets (java / cpp / sql / bash)" -ForegroundColor Green
 }
 
-# 5. Check JAVA_HOME
+# 5. Copy runner scripts (Space r / Ctrl+F5 -> scripts\run.ps1)
+$scriptsSrc = Join-Path $ScriptDir 'scripts'
+$scriptsDest = Join-Path $ZedConfigDir 'scripts'
+if (Test-Path $scriptsSrc) {
+    New-Item -ItemType Directory -Force -Path $scriptsDest | Out-Null
+    Copy-Item "$scriptsSrc\*.ps1" $scriptsDest -Force
+    Write-Host "[+] Installed code runner (scripts\run.ps1, scripts\run-mysql.ps1)" -ForegroundColor Green
+}
+
+# 6. Check JAVA_HOME
 $javaHome = [System.Environment]::GetEnvironmentVariable('JAVA_HOME', 'User')
 if (-not $javaHome) {
     $javaHome = [System.Environment]::GetEnvironmentVariable('JAVA_HOME', 'Machine')

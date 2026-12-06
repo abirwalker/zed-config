@@ -39,12 +39,19 @@ fi
 cp "$SCRIPT_DIR/keymap.json" "$ZED_CONFIG_DIR/keymap.json"
 cp "$SCRIPT_DIR/debug.json" "$ZED_CONFIG_DIR/debug.json"
 cp -r "$SCRIPT_DIR/snippets/"* "$ZED_CONFIG_DIR/snippets/"
+cp "$SCRIPT_DIR/snippets/shell script.json" "$ZED_CONFIG_DIR/snippets/bash.json"
 
-echo "[+] Installed keymap.json (Vim shortcuts: space b, space j, space c, space p)"
+# 5. Install the unified code runner (Space r / Ctrl+F5)
+mkdir -p "$ZED_CONFIG_DIR/scripts"
+cp "$SCRIPT_DIR/scripts/run.sh" "$ZED_CONFIG_DIR/scripts/run.sh"
+chmod +x "$ZED_CONFIG_DIR/scripts/run.sh"
+
+echo "[+] Installed keymap.json (Vim shortcuts: space r = run file, space b = boilerplate)"
 echo "[+] Installed debug.json (DAP debugger)"
-echo "[+] Installed snippets (Java & C++)"
+echo "[+] Installed snippets (Java, C++, SQL, Bash)"
+echo "[+] Installed code runner (scripts/run.sh)"
 
-# 5. Check Ubuntu/Linux toolchain
+# 6. Check Ubuntu/Linux toolchain
 echo ""
 echo "[*] Checking development tools:"
 

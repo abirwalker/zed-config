@@ -1,6 +1,6 @@
 # Zed Configuration Backup
 
-Personal configuration for the [Zed](https://zed.dev) code editor. Includes Vim keybindings, compile and run tasks for Rust, Java, C++, and Python, boilerplate generators, and language server settings.
+Personal configuration for the [Zed](https://zed.dev) code editor. Includes Vim keybindings, a one-key code runner for C, C++, Java, Python, Rust, Go, JS/TS, Bash and MySQL, boilerplate generators, and language server settings.
 
 Works on both Windows and Ubuntu / Debian environments.
 
@@ -49,12 +49,8 @@ powershell -ExecutionPolicy Bypass -File .\setup-mysql.ps1
 
 | Shortcut | Command | Function |
 | :--- | :--- | :--- |
-| `Space s` / `Space m` | `task::Spawn` | Run active MySQL query file (`mysql -u root -D lab_demo -t`) |
-| `Space b` | `task::Spawn` | Insert boilerplate matching active file type (Rust / Java / C++ / Python) |
-| `Space r` | `task::Spawn` | Compile and run active Rust file (`cargo run` if `Cargo.toml`, else `rustc`) |
-| `Space j` | `task::Spawn` | Run active Java file (`java` on Windows, `javac` + `java` on Linux) |
-| `Space c` | `task::Spawn` | Compile and run C++ file (`g++`) |
-| `Space p` | `task::Spawn` | Run active Python file (`python3` on Linux, `python` on Windows) |
+| `Space r` | `task::Spawn` | Run the active file, whatever the language (see [Code Runner](#code-runner)) |
+| `Space b` | `task::Spawn` | Insert boilerplate matching active file type (Rust / Java / C++ / Python / Bash) |
 | `Space t` | `task::Spawn` | Open tasks modal |
 | `Space d` | `debugger::Start` | Open DAP debug session |
 | `Space .` | `editor::ToggleCodeActions` | Show code actions (quick-fix / auto-import) |
@@ -64,12 +60,49 @@ powershell -ExecutionPolicy Bypass -File .\setup-mysql.ps1
 | Shortcut | Context | Function |
 | :--- | :--- | :--- |
 | `j k` | Insert Mode | Return to normal mode |
-| `Ctrl+F5` | Global | Run active Java file |
+| `Ctrl+F5` | Global | Run the active file (works in insert mode too) |
 | `Shift+F5` / `F4` | Global | Start debugger |
 | `F5` | Global | Open tasks modal |
 | `Ctrl+b` | Global | Toggle project panel |
 | `Ctrl+Shift+f` | Global | Search in project |
 | `Ctrl+s` | Global | Save current buffer |
+
+---
+
+## Code Runner
+
+`Space r` (or `Ctrl+F5`) saves all buffers and runs the active file with
+`scripts/run.ps1` on Windows or `scripts/run.sh` on Linux. The runner picks the
+toolchain from the file extension:
+
+| Extension | Runs with |
+| :--- | :--- |
+| `.cpp` `.cc` `.cxx` | `g++ -std=c++23 -O2 -Wall` (C++20 on Linux) |
+| `.c` | `gcc -std=c17 -O2 -Wall` |
+| `.java` | `java File.java` (source launcher, falls back to `javac` on old JDKs) |
+| `.py` | `python -u`, or the nearest `.venv` / `venv` interpreter |
+| `.rs` | `cargo run` inside a crate (`src/main.rs`, `src/bin/*`, `examples/*`), else `rustc` |
+| `.go` | `go run` |
+| `.js` `.ts` | `node`, or `bun` / `deno` for TypeScript when installed |
+| `.sh` `.bash` | Git Bash on Windows, `bash` on Linux |
+| `.sql` | MySQL (`scripts/run-mysql.ps1` on Windows: starts the server, picks the database from `USE` or `.sqls.yml`) |
+| `.ps1` | Windows PowerShell |
+| `.html` `.pdf` `.svg` | Opens in the default app |
+
+It also:
+
+- runs the program from the file's own folder, so relative paths like `input.txt` work
+- feeds `<name>.in` to the program as stdin if it sits next to the source (e.g. `a.cpp` + `a.in`)
+- only recompiles C/C++/Rust when the source or a header next to it changed
+- prints the exit code and run time when the program finishes
+
+Compiled binaries go to `%LOCALAPPDATA%\zed-run` (`~/.cache/zed-run` on Linux)
+so source folders stay clean.
+
+> **Antivirus:** AVG, Avast and similar tools scan every freshly compiled
+> `.exe` the first time it runs, which can take 20+ seconds or trigger a
+> warning. Add `%LOCALAPPDATA%\zed-run` to the antivirus exceptions
+> (AVG: Menu > Settings > General > Exceptions).
 
 ---
 
@@ -83,6 +116,15 @@ powershell -ExecutionPolicy Bypass -File .\setup-mysql.ps1
 ### C++
 
 - `cpp` + `Tab`: `#include <bits/stdc++.h>` template with `cin.tie(NULL)` fast I/O setup.
+
+### SQL
+
+- `cdb` + `Tab`: create a database and switch to it. `ct` + `Tab`: table template.
+
+### Bash
+
+- `shebang`, `if`, `ifelse`, `for`, `forin`, `while`, `case`, `func`, `echo`, `printf`.
+- `.sh` files are formatted on save with `shfmt` and linted by `bash-language-server` + `shellcheck` (Windows: `winget install mvdan.shfmt koalaman.shellcheck`).
 
 ---
 
@@ -130,17 +172,24 @@ fn main() {
 
 ```text
 zed-config/
-├── install.ps1         # Windows installer
-├── install.sh          # Linux installer
-├── keymap.json         # Keybindings and Vim mappings
-├── debug.json          # DAP debugger presets
+├── install.ps1          # Windows installer
+├── install.sh           # Linux installer
+├── setup-mysql.ps1      # Portable MySQL 8.4 setup (Windows)
+├── keymap.json          # Keybindings and Vim mappings
+├── debug.json           # DAP debugger presets
+├── scripts/
+│   ├── run.ps1          # Code runner (Windows)
+│   ├── run.sh           # Code runner (Linux)
+│   └── run-mysql.ps1    # .sql runner used by run.ps1
 ├── snippets/
-│   ├── java.json       # Java snippets
-│   └── cpp.json        # C++ snippets
-├── linux/              # Linux-specific task and editor settings
+│   ├── java.json
+│   ├── cpp.json
+│   ├── sql.json
+│   └── shell script.json  # Bash snippets (also installed as bash.json)
+├── linux/               # Linux-specific task and editor settings
 │   ├── settings.json
 │   └── tasks.json
-├── settings.json       # Windows editor settings
-├── tasks.json          # Windows tasks
+├── settings.json        # Windows editor settings
+├── tasks.json           # Windows tasks
 └── README.md
 ```

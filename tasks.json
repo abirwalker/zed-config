@@ -1,53 +1,15 @@
 [
   {
-    "label": "Run MySQL File",
-    "command": "$bin = 'C:\\Users\\shahm\\AppData\\Local\\mysql\\bin'; if (-not (Get-Process -Name mysqld -ErrorAction SilentlyContinue)) { & \"$bin\\mysql-start.cmd\" }; $txt = (Get-Content \"$ZED_FILE\" -Raw -ErrorAction SilentlyContinue); if ($txt -match '(?i)\\buse\\s+([a-zA-Z0-9_]+)') { Get-Content \"$ZED_FILE\" | & \"$bin\\mysql.exe\" -u root -t } else { $db = 'lab_demo'; $cfg = Join-Path \"$ZED_DIRNAME\" '.sqls.yml'; if (Test-Path $cfg) { if ((Get-Content $cfg -Raw) -match 'dataSourceName:[^/\\n\\r]*/([a-zA-Z0-9_]+)') { $db = $matches[1] } }; Get-Content \"$ZED_FILE\" | & \"$bin\\mysql.exe\" -u root -D \"$db\" -t }",
+    "label": "Run Active File",
+    "command": "& \"$env:APPDATA\\Zed\\scripts\\run.ps1\" \"$ZED_FILE\"",
+    "save": "all",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always"
-  },
-  {
-    "label": "C++: Compile & Run Active File",
-    "command": "g++ -std=c++23 \"$ZED_FILE\" -o \"$ZED_DIRNAME\\$ZED_STEM.exe\"; if ($?) { & \"$ZED_DIRNAME\\$ZED_STEM.exe\" }",
-    "use_new_terminal": false,
-    "allow_concurrent_runs": true
-  },
-  {
-    "label": "Run Python File",
-    "command": "python",
-    "args": [
-      "${ZED_FILE}"
-    ],
-    "use_new_terminal": false,
-    "allow_concurrent_runs": false,
-    "reveal": "always"
-  },
-  {
-    "label": "Run Java File",
-    "command": "java",
-    "args": [
-      "${ZED_FILE}"
-    ],
-    "use_new_terminal": false,
-    "allow_concurrent_runs": false,
-    "reveal": "always"
-  },
-  {
-    "label": "Java: Compile & Run Active File",
-    "command": "javac -encoding UTF-8 \"$ZED_FILE\" -d \"$ZED_DIRNAME\"; if ($?) { java -cp \"$ZED_DIRNAME\" \"$ZED_STEM\" }",
-    "use_new_terminal": false,
-    "allow_concurrent_runs": false,
-    "reveal": "always"
-  },
-  {
-    "label": "Rust: Compile & Run Active File",
-    "command": "if (Test-Path 'Cargo.toml') { if ($ZED_STEM -eq 'main') { cargo run } else { cargo run --bin $ZED_STEM 2>$null; if ($LASTEXITCODE -ne 0) { rustc \"$ZED_FILE\" -o \"$ZED_DIRNAME\\$ZED_STEM.exe\"; if ($?) { & \"$ZED_DIRNAME\\$ZED_STEM.exe\" } } } } else { rustc \"$ZED_FILE\" -o \"$ZED_DIRNAME\\$ZED_STEM.exe\"; if ($?) { & \"$ZED_DIRNAME\\$ZED_STEM.exe\" } }",
-    "use_new_terminal": false,
-    "allow_concurrent_runs": true
   },
   {
     "label": "Generate Boilerplate",
-    "command": "$ext = [System.IO.Path]::GetExtension(\"$ZED_FILE\").ToLower(); $txt = (Get-Content \"$ZED_FILE\" -Raw -ErrorAction SilentlyContinue); if ([string]::IsNullOrWhiteSpace($txt)) { if ($ext -eq \".java\") { $c = \"import java.util.Scanner;`n`npublic class $ZED_STEM {`n    public static void main(String[] args) {`n        `n    }`n}\" } elseif ($ext -in \".cpp\", \".cc\", \".cxx\") { $c = \"#include <bits/stdc++.h>`nusing namespace std;`n`nint main() {`n    ios_base::sync_with_stdio(false);`n    cin.tie(NULL);`n`n    `n`n    return 0;`n}\" } elseif ($ext -eq \".py\") { $c = \"def main():`n    pass`n`nif __name__ == '__main__':`n    main()`n\" } elseif ($ext -eq \".rs\") { $c = \"fn main() {`n    println!(`\"Hello, world!`\");`n}`n\" } if ($c) { [System.IO.File]::WriteAllText(\"$ZED_FILE\", $c, [System.Text.UTF8Encoding]::new($false)) } }",
+    "command": "$ext = [System.IO.Path]::GetExtension(\"$ZED_FILE\").ToLower(); $txt = (Get-Content \"$ZED_FILE\" -Raw -ErrorAction SilentlyContinue); if ([string]::IsNullOrWhiteSpace($txt)) { if ($ext -eq \".java\") { $c = \"import java.util.Scanner;`n`npublic class $ZED_STEM {`n    public static void main(String[] args) {`n        `n    }`n}\" } elseif ($ext -in \".cpp\", \".cc\", \".cxx\") { $c = \"#include <bits/stdc++.h>`nusing namespace std;`n`nint main() {`n    ios_base::sync_with_stdio(false);`n    cin.tie(NULL);`n`n    `n`n    return 0;`n}\" } elseif ($ext -eq \".py\") { $c = \"def main():`n    pass`n`nif __name__ == '__main__':`n    main()`n\" } elseif ($ext -eq \".rs\") { $c = \"fn main() {`n    println!(`\"Hello, world!`\");`n}`n\" } elseif ($ext -in \".sh\", \".bash\") { $c = \"#!/usr/bin/env bash`n`nset -euo pipefail`n`necho 'Hello, World!'`n\" } if ($c) { [System.IO.File]::WriteAllText(\"$ZED_FILE\", $c, [System.Text.UTF8Encoding]::new($false)) } }",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "never"

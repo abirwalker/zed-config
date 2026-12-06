@@ -5,7 +5,7 @@
       "ctrl-b": "project_panel::Toggle",
       "ctrl-shift-f": "pane::DeploySearch",
       "f5": "task::Spawn",
-      "ctrl-f5": ["task::Spawn", { "task_name": "Run Java File" }],
+      "ctrl-f5": ["task::Spawn", { "task_name": "Run Active File" }],
       "shift-f5": "debugger::Start"
     }
   },
@@ -26,13 +26,8 @@
   {
     "context": "Editor && vim_mode == normal",
     "bindings": {
-      "space r": ["task::Spawn", { "task_name": "Rust: Compile & Run Active File" }],
-      "space m": ["task::Spawn", { "task_name": "Run MySQL File" }],
-      "space s": ["task::Spawn", { "task_name": "Run MySQL File" }],
+      "space r": ["task::Spawn", { "task_name": "Run Active File" }],
       "space t": "task::Spawn",
-      "space j": ["task::Spawn", { "task_name": "Run Java File" }],
-      "space p": ["task::Spawn", { "task_name": "Run Python File" }],
-      "space c": ["task::Spawn", { "task_name": "C++: Compile & Run Active File" }],
       "space b": ["task::Spawn", { "task_name": "Generate Boilerplate" }],
       "space d": "debugger::Start",
       "space .": "editor::ToggleCodeActions"
