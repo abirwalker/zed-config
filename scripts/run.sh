@@ -50,15 +50,14 @@ find_up() {
 }
 
 # Rebuild only when the binary is missing or older than the source or any
-# header next to it.
+# file it may pull in from its folder (or one level below): headers for
+# C/C++, other .rs files (`mod foo;`) for Rust.
 is_stale() {
   [ -x "$exe" ] || return 0
   [ "$file" -nt "$exe" ] && return 0
-  local h
-  for h in "$dir"/*.h "$dir"/*.hpp "$dir"/*.hh; do
-    [ -f "$h" ] && [ "$h" -nt "$exe" ] && return 0
-  done
-  return 1
+  local pattern='.*\.\(h\|hpp\|hh\)$'
+  [ "$ext" = "rs" ] && pattern='.*\.rs$'
+  [ -n "$(find "$dir" -maxdepth 2 -type f -regex "$pattern" -newer "$exe" -print -quit 2> /dev/null)" ]
 }
 
 build() {
