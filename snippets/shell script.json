@@ -1,14 +1,14 @@
 {
-  "Bash Shebang (Strict Mode)": {
+  "Boilerplate": {
     "prefix": "shebang",
     "body": [
       "#!/usr/bin/env bash",
       "set -euo pipefail",
-      "IFS=$'\n\t'",
+      "IFS=\\$'\\\\n\\\\t'",
       "",
       "$0"
     ],
-    "description": "Standard Bash shebang with strict mode flags"
+    "description": "Bash shebang with strict mode"
   },
   "If Statement": {
     "prefix": "if",
@@ -91,7 +91,7 @@
   "Printf": {
     "prefix": "printf",
     "body": [
-      "printf '%s\\n' \"${1}\""
+      "printf '%s\\\\n' \"${1}\""
     ],
     "description": "safe printf with newline"
   }

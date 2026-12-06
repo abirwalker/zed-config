@@ -1,16 +1,14 @@
 {
-  "Class with Main": {
+  "Boilerplate": {
     "prefix": "java",
     "body": [
-      "import java.util.Scanner;",
-      "",
       "public class $1 {",
       "    public static void main(String[] args) {",
-      "        $2",
+      "        $0",
       "    }",
       "}"
     ],
-    "description": "Generate class with Scanner import and main method"
+    "description": "Class with main (type the class name, Tab jumps into main)"
   },
   "Scanner Input": {
     "prefix": "input",

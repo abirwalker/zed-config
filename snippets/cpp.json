@@ -1,5 +1,5 @@
 {
-  "C++ Fast IO Boilerplate": {
+  "Boilerplate": {
     "prefix": "cpp",
     "body": [
       "#include <bits/stdc++.h>",
@@ -14,6 +14,6 @@
       "    return 0;",
       "}"
     ],
-    "description": "bits/stdc++.h with fast I/O boilerplate"
+    "description": "bits/stdc++.h with fast I/O"
   }
 }

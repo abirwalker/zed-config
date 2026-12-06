@@ -1,0 +1,11 @@
+{
+  "Boilerplate": {
+    "prefix": "main",
+    "body": [
+      "fn main() {",
+      "    $0",
+      "}"
+    ],
+    "description": "fn main"
+  }
+}

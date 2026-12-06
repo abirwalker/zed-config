@@ -50,7 +50,7 @@ powershell -ExecutionPolicy Bypass -File .\setup-mysql.ps1
 | Shortcut | Command | Function |
 | :--- | :--- | :--- |
 | `Space r` | `task::Spawn` | Run the active file, whatever the language (see [Code Runner](#code-runner)) |
-| `Space b` | `task::Spawn` | Insert boilerplate matching active file type (Rust / Java / C++ / Python / Bash) |
+| `Space b` | `editor::InsertSnippet` | Insert boilerplate for the file type, cursor inside `main` (see [Templates](#templates-space-b)) |
 | `Space t` | `task::Spawn` | Open tasks modal |
 | `Space d` | `debugger::Start` | Open DAP debug session |
 | `Space .` | `editor::ToggleCodeActions` | Show code actions (quick-fix / auto-import) |
@@ -93,11 +93,15 @@ It also:
 
 - runs the program from the file's own folder, so relative paths like `input.txt` work
 - feeds `<name>.in` to the program as stdin if it sits next to the source (e.g. `a.cpp` + `a.in`)
-- only recompiles C/C++/Rust when the source or a header next to it changed
+- only recompiles C/C++/Rust when needed: it compares the binary's timestamp
+  with the source and, from the same folder or one level below, the headers
+  (C/C++) or other `.rs` files (`mod foo;`). Delete the build folder to force
+  a rebuild, e.g. after changing compiler flags.
 - prints the exit code and run time when the program finishes
 
 Compiled binaries go to `%LOCALAPPDATA%\zed-run` (`~/.cache/zed-run` on Linux)
-so source folders stay clean.
+so source folders stay clean. Each rebuild writes a new file and removes older
+ones, because antivirus scanners briefly lock an `.exe` after it runs.
 
 > **Antivirus:** AVG, Avast and similar tools scan every freshly compiled
 > `.exe` the first time it runs, which can take 20+ seconds or trigger a
@@ -108,14 +112,14 @@ so source folders stay clean.
 
 ## Snippets
 
+Each language's `Boilerplate` snippet is what `Space b` inserts; its prefix
+(`java`, `cpp`, `c`, `main`, `shebang`) + `Tab` inserts the same thing.
+Inside a snippet, `Tab` / `Shift+Tab` move between stops, even when an edit
+prediction is showing.
+
 ### Java
 
-- `java` + `Tab`: Class structure with `import java.util.Scanner;`. Cursor lands on class name, next `Tab` enters `main`.
-- `input` + `Tab`: `Scanner input = new Scanner(System.in);`
-
-### C++
-
-- `cpp` + `Tab`: `#include <bits/stdc++.h>` template with `cin.tie(NULL)` fast I/O setup.
+- `input` + `Tab`: `Scanner input = new Scanner(System.in);` (`Space .` adds the import)
 
 ### SQL
 
@@ -123,14 +127,18 @@ so source folders stay clean.
 
 ### Bash
 
-- `shebang`, `if`, `ifelse`, `for`, `forin`, `while`, `case`, `func`, `echo`, `printf`.
+- `if`, `ifelse`, `for`, `forin`, `while`, `case`, `func`, `echo`, `printf`.
 - `.sh` files are formatted on save with `shfmt` and linted by `bash-language-server` + `shellcheck` (Windows: `winget install mvdan.shfmt koalaman.shellcheck`).
 
 ---
 
 ## Templates (`Space b`)
 
-### C++ (`.cpp`)
+In Vim normal mode, `Space b` inserts the template at the cursor (meant for
+an empty file), switches to insert mode and puts the cursor at `|`, already
+indented. `u` undoes it.
+
+### C++ (`.cpp` `.cc` `.cxx`)
 
 ```cpp
 #include <bits/stdc++.h>
@@ -140,30 +148,65 @@ int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
 
+    |
+
+    return 0;
+}
+```
+
+### C (`.c`)
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    |
+
     return 0;
 }
 ```
 
 ### Java (`.java`)
 
-Automatically names the class to match the file (for example, `Calculator.java`):
+Zed snippets can't read the file name, so the cursor starts at the class
+name: type it (e.g. `Calculator` for `Calculator.java`), then `Tab` jumps into
+`main`.
 
 ```java
-import java.util.Scanner;
-
-public class Calculator {
+public class | {
     public static void main(String[] args) {
-        
+        (Tab lands here)
     }
 }
+```
+
+### Python (`.py`)
+
+```python
+def main():
+    |
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 ### Rust (`.rs`)
 
 ```rust
 fn main() {
-    println!("Hello, world!");
+    |
 }
+```
+
+### Bash (`.sh` `.bash`)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+|
 ```
 
 ---
@@ -184,6 +227,9 @@ zed-config/
 ├── snippets/
 │   ├── java.json
 │   ├── cpp.json
+│   ├── c.json
+│   ├── python.json
+│   ├── rust.json
 │   ├── sql.json
 │   └── shell script.json  # Bash snippets (also installed as bash.json)
 ├── linux/               # Linux-specific task and editor settings

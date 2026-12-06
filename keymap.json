@@ -28,15 +28,63 @@
     "bindings": {
       "space r": ["task::Spawn", { "task_name": "Run Active File" }],
       "space t": "task::Spawn",
-      "space b": ["task::Spawn", { "task_name": "Generate Boilerplate" }],
       "space d": "debugger::Start",
       "space .": "editor::ToggleCodeActions"
     }
   },
+
+  // Space b: insert the language's "Boilerplate" snippet (snippets/*.json)
+  // and leave the cursor inside main, indented, in insert mode.
+  {
+    "context": "Editor && vim_mode == normal && extension == java",
+    "bindings": {
+      "space b": ["action::Sequence", ["vim::SwitchToInsertMode", ["editor::InsertSnippet", { "language": "java", "name": "Boilerplate" }]]]
+    }
+  },
+  {
+    "context": "Editor && vim_mode == normal && (extension == cpp || extension == cc || extension == cxx)",
+    "bindings": {
+      "space b": ["action::Sequence", ["vim::SwitchToInsertMode", ["editor::InsertSnippet", { "language": "cpp", "name": "Boilerplate" }]]]
+    }
+  },
+  {
+    "context": "Editor && vim_mode == normal && extension == c",
+    "bindings": {
+      "space b": ["action::Sequence", ["vim::SwitchToInsertMode", ["editor::InsertSnippet", { "language": "c", "name": "Boilerplate" }]]]
+    }
+  },
+  {
+    "context": "Editor && vim_mode == normal && extension == py",
+    "bindings": {
+      "space b": ["action::Sequence", ["vim::SwitchToInsertMode", ["editor::InsertSnippet", { "language": "python", "name": "Boilerplate" }]]]
+    }
+  },
+  {
+    "context": "Editor && vim_mode == normal && extension == rs",
+    "bindings": {
+      "space b": ["action::Sequence", ["vim::SwitchToInsertMode", ["editor::InsertSnippet", { "language": "rust", "name": "Boilerplate" }]]]
+    }
+  },
+  {
+    "context": "Editor && vim_mode == normal && (extension == sh || extension == bash)",
+    "bindings": {
+      "space b": ["action::Sequence", ["vim::SwitchToInsertMode", ["editor::InsertSnippet", { "language": "shell script", "name": "Boilerplate" }]]]
+    }
+  },
+
   {
     "context": "Editor && edit_prediction",
     "bindings": {
       "tab": "editor::AcceptEditPrediction"
+    }
+  },
+  // Inside a snippet, Tab jumps to the next stop even when an edit
+  // prediction is showing (this block must stay after the one above).
+  {
+    "context": "Editor && in_snippet",
+    "bindings": {
+      "tab": "editor::NextSnippetTabstop",
+      "shift-tab": "editor::PreviousSnippetTabstop"
     }
   }
 ]

@@ -1,0 +1,14 @@
+{
+  "Boilerplate": {
+    "prefix": "main",
+    "body": [
+      "def main():",
+      "    $0",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()"
+    ],
+    "description": "main() with __name__ guard"
+  }
+}
