@@ -54,7 +54,18 @@ if (Test-Path $scriptsSrc) {
     Write-Host "[+] Installed code runner (scripts\run.ps1, scripts\run-mysql.ps1)" -ForegroundColor Green
 }
 
-# 6. Check JAVA_HOME
+# 6. clangd config: use the MSYS2 g++/gcc for C/C++ diagnostics
+$clangdSrc = Join-Path $ScriptDir 'clangd\config.yaml'
+$clangdDir = Join-Path $env:LOCALAPPDATA 'clangd'
+if (Test-Path $clangdSrc) {
+    New-Item -ItemType Directory -Force -Path $clangdDir | Out-Null
+    $clangdDest = Join-Path $clangdDir 'config.yaml'
+    if (Test-Path $clangdDest) { Copy-Item $clangdDest "$clangdDest.bak_$timestamp" -Force }
+    Copy-Item $clangdSrc $clangdDest -Force
+    Write-Host "[+] Installed clangd config ($clangdDest)" -ForegroundColor Green
+}
+
+# 7. Check JAVA_HOME
 $javaHome = [System.Environment]::GetEnvironmentVariable('JAVA_HOME', 'User')
 if (-not $javaHome) {
     $javaHome = [System.Environment]::GetEnvironmentVariable('JAVA_HOME', 'Machine')

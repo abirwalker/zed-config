@@ -1,0 +1,17 @@
+# clangd user config (Windows: %LOCALAPPDATA%\clangd\config.yaml)
+#
+# Point clangd at the MSYS2 compilers; Zed starts clangd with
+# --query-driver=C:/msys64/ucrt64/bin/*, so clangd asks them for the right
+# target and system include paths instead of hard-coding them.
+
+If:
+  PathMatch: .*\.(cpp|cc|cxx|c\+\+|hpp|hh|hxx|h)
+CompileFlags:
+  Compiler: C:/msys64/ucrt64/bin/g++.exe
+  Add: [-std=c++23]
+---
+If:
+  PathMatch: .*\.c
+CompileFlags:
+  Compiler: C:/msys64/ucrt64/bin/gcc.exe
+  Add: [-std=c17]

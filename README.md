@@ -220,6 +220,8 @@ zed-config/
 │   ├── run.ps1          # Code runner (Windows)
 │   ├── run.sh           # Code runner (Linux)
 │   └── run-mysql.ps1    # .sql runner used by run.ps1
+├── clangd/
+│   └── config.yaml      # clangd: use MSYS2 g++/gcc (installed to %LOCALAPPDATA%\clangd)
 ├── snippets/
 │   ├── java.json
 │   ├── cpp.json
