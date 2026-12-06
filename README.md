@@ -95,18 +95,14 @@ It also:
 - feeds `<name>.in` to the program as stdin if it sits next to the source (e.g. `a.cpp` + `a.in`)
 - only recompiles C/C++/Rust when needed: it compares the binary's timestamp
   with the source and, from the same folder or one level below, the headers
-  (C/C++) or other `.rs` files (`mod foo;`). Delete the build folder to force
-  a rebuild, e.g. after changing compiler flags.
+  (C/C++) or other `.rs` files (`mod foo;`). Delete the `.exe` to force a
+  rebuild, e.g. after changing compiler flags.
 - prints the exit code and run time when the program finishes
 
-Compiled binaries go to `%LOCALAPPDATA%\zed-run` (`~/.cache/zed-run` on Linux)
-so source folders stay clean. Each rebuild writes a new file and removes older
-ones, because antivirus scanners briefly lock an `.exe` after it runs.
-
-> **Antivirus:** AVG, Avast and similar tools scan every freshly compiled
-> `.exe` the first time it runs, which can take 20+ seconds or trigger a
-> warning. Add `%LOCALAPPDATA%\zed-run` to the antivirus exceptions
-> (AVG: Menu > Settings > General > Exceptions).
+On Windows the binary goes next to the source (`a.cpp` -> `a.exe`, ignored by
+`.gitignore`). It deliberately avoids `%TEMP%` and `AppData`: antivirus tools
+like AVG scan new `.exe` files there for up to 20+ seconds before they start.
+On Linux binaries go to `~/.cache/zed-run`.
 
 ---
 

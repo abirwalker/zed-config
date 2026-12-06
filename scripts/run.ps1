@@ -18,21 +18,9 @@ $Name = Split-Path -Leaf $File
 $Stem = [IO.Path]::GetFileNameWithoutExtension($File)
 $Ext  = [IO.Path]::GetExtension($File).ToLower()
 
-# Compiled binaries go to %LOCALAPPDATA%\zed-run, keyed by source path, so
-# source folders stay clean and same-named files in different folders don't
-# clash. Not %TEMP%: antivirus (AVG, Avast) treats new unsigned exes run
-# from Temp as suspicious. Add this folder to the antivirus exceptions.
-$BuildDir = Join-Path $env:LOCALAPPDATA 'zed-run'
-New-Item -ItemType Directory -Force -Path $BuildDir | Out-Null
-$md5  = [Security.Cryptography.MD5]::Create()
-$hash = -join ($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($File.ToLower()))[0..3] | ForEach-Object { $_.ToString('x2') })
-$ExeBase = "$Stem-$hash"
-
-# Newest existing build of this file, if any.
-$Exe = Get-ChildItem -LiteralPath $BuildDir -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name.StartsWith("$ExeBase-") -and $_.Extension -eq '.exe' } |
-    Sort-Object LastWriteTime -Descending |
-    Select-Object -First 1 -ExpandProperty FullName
+# The exe goes next to the source (a.cpp -> a.exe). Not %TEMP% or AppData:
+# antivirus (AVG, Avast) scans new exes there for seconds before they start.
+$Exe = Join-Path $Dir "$Stem.exe"
 
 # Text piped to programs must not start with a BOM, or cin / Scanner read
 # garbage. Windows PowerShell 5.1 prepends one when the console input
@@ -67,7 +55,7 @@ function Write-Fail([string]$Msg) {
 # file it may pull in from its folder (or one level below): headers for
 # C/C++, other .rs files (`mod foo;`) for Rust.
 function Test-Stale {
-    if (-not $Exe -or -not (Test-Path -LiteralPath $Exe)) { return $true }
+    if (-not (Test-Path -LiteralPath $Exe)) { return $true }
     $built = (Get-Item -LiteralPath $Exe).LastWriteTime
     if ($Ext -eq '.rs') { $depExts = @('.rs') } else { $depExts = @('.h', '.hpp', '.hh') }
     $related = Get-ChildItem -LiteralPath $Dir -File -Recurse -Depth 1 -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in $depExts }
@@ -76,26 +64,21 @@ function Test-Stale {
     return $false
 }
 
-# Builds to a fresh file name every time ('{out}' in the arguments):
-# overwriting an exe fails while antivirus is still scanning it after its
-# last run. Older builds of the same source are removed when not locked.
 function Invoke-Build([string]$Tool, [string[]]$ToolArgs) {
     if (-not (Test-Cmd $Tool)) { Write-Fail "$Tool is not installed or not on PATH." }
     if (-not (Test-Stale)) { return }
-    $out = Join-Path $BuildDir ("$ExeBase-{0}.exe" -f (Get-Date -Format 'yyyyMMddHHmmssfff'))
-    $ToolArgs = @($ToolArgs | ForEach-Object { if ($_ -eq '{out}') { $out } else { $_ } })
+    # The linker can't replace an exe that is still running; say so plainly.
+    if (Test-Path -LiteralPath $Exe) {
+        try { Remove-Item -LiteralPath $Exe -Force -ErrorAction Stop }
+        catch { Write-Fail "$Stem.exe is in use (still running in another terminal?). Close it and run again." }
+    }
     Write-Host "[build] $Tool $($ToolArgs -join ' ')" -ForegroundColor DarkGray
     & $Tool @ToolArgs
     if ($LASTEXITCODE -ne 0) {
-        Remove-Item -LiteralPath $out -Force -ErrorAction SilentlyContinue
         Write-Host ""
         Write-Host "[x] Build failed" -ForegroundColor Red
         exit $LASTEXITCODE
     }
-    Get-ChildItem -LiteralPath $BuildDir -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name.StartsWith($ExeBase) -and $_.FullName -ne $out } |
-        Remove-Item -Force -ErrorAction SilentlyContinue
-    $script:Exe = $out
 }
 
 # Sets $script:Cmd / $script:CmdArgs to what should be run.
@@ -107,12 +90,12 @@ $Lang = $null
 switch ($Ext) {
     { $_ -in '.cpp', '.cc', '.cxx', '.c++' } {
         $Lang = 'C++'
-        Invoke-Build 'g++' @('-std=c++23', '-O2', '-Wall', $File, '-o', '{out}')
+        Invoke-Build 'g++' @('-std=c++23', '-O2', '-Wall', $File, '-o', $Exe)
         $Cmd = $Exe
     }
     '.c' {
         $Lang = 'C'
-        Invoke-Build 'gcc' @('-std=c17', '-O2', '-Wall', $File, '-o', '{out}', '-lm')
+        Invoke-Build 'gcc' @('-std=c17', '-O2', '-Wall', $File, '-o', $Exe, '-lm')
         $Cmd = $Exe
     }
     '.java' {
@@ -157,7 +140,7 @@ switch ($Ext) {
         } elseif ($crate -and $rel -match '^src/') {
             $WorkDir = $crate; $Cmd = 'cargo'; $CmdArgs = @('run', '-q')
         } else {
-            Invoke-Build 'rustc' @('--edition', '2021', $File, '-o', '{out}')
+            Invoke-Build 'rustc' @('--edition', '2021', $File, '-o', $Exe)
             $Cmd = $Exe
         }
     }
