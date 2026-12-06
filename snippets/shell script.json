@@ -1,0 +1,98 @@
+{
+  "Bash Shebang (Strict Mode)": {
+    "prefix": "shebang",
+    "body": [
+      "#!/usr/bin/env bash",
+      "set -euo pipefail",
+      "IFS=$'\n\t'",
+      "",
+      "$0"
+    ],
+    "description": "Standard Bash shebang with strict mode flags"
+  },
+  "If Statement": {
+    "prefix": "if",
+    "body": [
+      "if [[ ${1:condition} ]]; then",
+      "  ${2:# code}",
+      "fi"
+    ],
+    "description": "Bash if statement using [[ ]]"
+  },
+  "If Else Statement": {
+    "prefix": "ifelse",
+    "body": [
+      "if [[ ${1:condition} ]]; then",
+      "  ${2:# code}",
+      "else",
+      "  ${3:# fallback}",
+      "fi"
+    ],
+    "description": "Bash if/else statement"
+  },
+  "For In Loop": {
+    "prefix": "forin",
+    "body": [
+      "for ${1:item} in \"${2:@}\"; do",
+      "  ${3:# code}",
+      "done"
+    ],
+    "description": "Iterate over elements"
+  },
+  "C-Style For Loop": {
+    "prefix": "for",
+    "body": [
+      "for (( ${1:i} = 0; ${1:i} < ${2:10}; ${1:i}++ )); do",
+      "  ${3:# code}",
+      "done"
+    ],
+    "description": "C-style arithmetic for loop"
+  },
+  "While Loop": {
+    "prefix": "while",
+    "body": [
+      "while [[ ${1:condition} ]]; do",
+      "  ${2:# code}",
+      "done"
+    ],
+    "description": "Bash while loop"
+  },
+  "Case Switch": {
+    "prefix": "case",
+    "body": [
+      "case \"${1:var}\" in",
+      "  ${2:pattern})",
+      "    ${3:# code}",
+      "    ;;",
+      "  *)",
+      "    ${4:# default}",
+      "    ;;",
+      "esac"
+    ],
+    "description": "Case switch statement"
+  },
+  "Function": {
+    "prefix": "func",
+    "body": [
+      "${1:func_name}() {",
+      "  local ${2:arg}=\"${1}\"",
+      "  ${0:# code}",
+      "}"
+    ],
+    "description": "Bash function with local variable"
+  },
+  "Echo": {
+    "prefix": "echo",
+    "body": [
+      "echo \"${1}\""
+    ],
+    "description": "echo with quoted string and proper spacing"
+  },
+  "Printf": {
+    "prefix": "printf",
+    "body": [
+      "printf '%s\\n' \"${1}\""
+    ],
+    "description": "safe printf with newline"
+  }
+}

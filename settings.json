@@ -7,12 +7,22 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "git": {
+    "diff_base": "default_branch"
+  },
+  "cursor_animation": {
+    "enabled": true
+  },
   "buffer_font_family": ".ZedMono",
   "disable_ai": false,
   "show_edit_predictions": true,
   "diff_view_style": "split",
   "vim": {
-    "default_mode": "insert"
+    "cursor_shape": {
+      "normal": "block"
+    },
+    "toggle_relative_line_numbers": true,
+    "default_mode": "normal"
   },
   "outline_panel": {
     "dock": "left",
@@ -31,7 +41,7 @@
     },
     "provider": "zed",
     "allow_data_collection": "no",
-    "mode": "subtle",
+    "mode": "eager",
   },
   "mouse_wheel_zoom": true,
   "git_panel": {
@@ -41,33 +51,6 @@
     "dock": "left",
   },
   "proxy": "",
-  "agent": {
-    "tool_permissions": {
-      "tools": {
-        "terminal": {
-          "default": "allow"
-        }
-      }
-    },
-    "sandbox_permissions": {
-      "allow_unsandboxed": true
-    },
-    "inline_assistant_model": {
-      "provider": "zed.dev",
-      "model": "claude-sonnet-5",
-      "enable_thinking": false
-    },
-    "default_profile": "write",
-    "default_model": {
-      "provider": "openrouter",
-      "model": "z-ai/glm-5.2:free",
-      "enable_thinking": true,
-    },
-    "dock": "right",
-    "sidebar_side": "right",
-    "favorite_models": [],
-    "model_parameters": [],
-  },
   "terminal": {
     "font_size": 18.0,
   },
@@ -99,8 +82,36 @@
     "Java": {
       "format_on_save": "on",
     },
+    "Shell Script": {
+      "format_on_save": "on",
+      "line_ending": "enforce_lf",
+      "formatter": {
+        "external": {
+          "command": "shfmt",
+          "arguments": ["-i", "2", "-ci", "-bn", "-s", "-sr"]
+        }
+      }
+    },
+    "Bash": {
+      "format_on_save": "on",
+      "line_ending": "enforce_lf",
+      "formatter": {
+        "external": {
+          "command": "shfmt",
+          "arguments": ["-i", "2", "-ci", "-bn", "-s", "-sr"]
+        }
+      }
+    },
   },
   "lsp": {
+    "bash-language-server": {
+      "settings": {
+        "bashIde": {
+          "includeAllWorkspaceSymbols": true,
+          "shellcheckPath": "shellcheck"
+        }
+      }
+    },
     "sqls": {
       "initialization_options": {
         "connections": [
@@ -276,5 +287,14 @@
     "show_type_hints": true,
     "show_parameter_hints": true,
     "show_other_hints": true,
+  },
+  "experimental.theme_overrides": {
+    "players": [
+      {
+        "cursor": "#8d3250ff",
+        "background": "#8d3250ff",
+        "selection": "#8d32503d"
+      }
+    ]
   },
 }
