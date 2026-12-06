@@ -168,14 +168,14 @@ int main(void) {
 
 ### Java (`.java`)
 
-Zed snippets can't read the file name, so the cursor starts at the class
-name: type it (e.g. `Calculator` for `Calculator.java`), then `Tab` jumps into
-`main`.
+The class is named after the file (for example, `Calculator.java`). Zed
+snippets can't read the file name, so `Space b` copies it and pastes it into
+the class-name stop, which **overwrites your clipboard**.
 
 ```java
-public class | {
+public class Calculator {
     public static void main(String[] args) {
-        (Tab lands here)
+        |
     }
 }
 ```

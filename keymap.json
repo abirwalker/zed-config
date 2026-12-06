@@ -35,10 +35,18 @@
 
   // Space b: insert the language's "Boilerplate" snippet (snippets/*.json)
   // and leave the cursor inside main, indented, in insert mode.
+  // Java: snippets can't read the file name, so copy it and paste it into
+  // the class-name stop, then jump into main. (Overwrites the clipboard.)
   {
     "context": "Editor && vim_mode == normal && extension == java",
     "bindings": {
-      "space b": ["action::Sequence", ["vim::SwitchToInsertMode", ["editor::InsertSnippet", { "language": "java", "name": "Boilerplate" }]]]
+      "space b": ["action::Sequence", [
+        "vim::SwitchToInsertMode",
+        ["editor::InsertSnippet", { "language": "java", "name": "Boilerplate" }],
+        "editor::CopyFileNameWithoutExtension",
+        "editor::Paste",
+        "editor::NextSnippetTabstop"
+      ]]
     }
   },
   {
