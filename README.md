@@ -1,6 +1,6 @@
 # Zed Configuration Backup
 
-Personal configuration for the [Zed](https://zed.dev) code editor. Includes Vim keybindings, a one-key code runner for C, C++, Java, Python, Rust, Go, JS/TS, Bash and MySQL, boilerplate generators, and language server settings.
+Personal configuration for the [Zed](https://zed.dev) code editor (plus a [Neovim](#neovim) backup under `nvim/`). Includes Vim keybindings, a one-key code runner for C, C++, Java, Python, Rust, Go, JS/TS, Bash and MySQL, boilerplate generators, and language server settings.
 
 Works on both Windows and Ubuntu / Debian environments.
 
@@ -23,7 +23,7 @@ Works on both Windows and Ubuntu / Debian environments.
    ./install.sh
    ```
 
-The script backs up any existing `~/.config/zed` directory and copies the Linux-specific settings and tasks.
+The script backs up any existing `~/.config/zed` and `~/.config/nvim` directories and installs the Linux-specific Zed settings/tasks alongside the Neovim configuration. Use `./install.sh --zed-only` or `./install.sh --nvim-only` to install just one.
 
 ### Windows
 
@@ -207,15 +207,40 @@ IFS=$'\n\t'
 
 ---
 
+## Neovim
+
+A standalone Neovim configuration is included in `nvim/` (installed to `~/.config/nvim` by `./install.sh` on Linux/Termux/macOS).
+
+- **Theme**: [Catppuccin Mocha](https://github.com/catppuccin/nvim) (`termguicolors`, dark background)
+- **Plugin Manager**: [lazy.nvim](https://github.com/folke/lazy.nvim) (auto-bootstrapped on first launch, pinned via `nvim/lazy-lock.json`)
+- **Plugins**:
+  - `nvim-lualine/lualine.nvim` + `nvim-tree/nvim-web-devicons`: statusline with Nerd Font mode icons
+  - `lukas-reineke/indent-blankline.nvim`: indent & scope guides
+  - `folke/which-key.nvim`: keybinding popup
+  - `goolord/alpha-nvim`: startup dashboard with random ASCII/Braille banners (`nvim/lua/banners.lua`)
+  - `sphamba/smear-cursor.nvim`: animated cursor trail & particles
+- **Options & Keymaps** (`leader = Space`):
+  - Relative line numbers, 4-space tab/indent expansion, `unnamedplus` clipboard, persistent undo
+  - `Space w`: save file (`:write`)
+  - `Space q`: quit (`:quit`)
+  - `Esc`: clear search highlight (`:nohlsearch`)
+
+---
+
 ## File Structure
 
 ```text
 zed-config/
 ├── install.ps1          # Windows installer
-├── install.sh           # Linux installer
+├── install.sh           # Linux installer (Zed + Neovim)
 ├── setup-mysql.ps1      # Portable MySQL 8.4 setup (Windows)
 ├── keymap.json          # Keybindings and Vim mappings
 ├── debug.json           # DAP debugger presets
+├── nvim/                # Neovim configuration
+│   ├── init.lua         # Core options, lazy.nvim plugins, keymaps
+│   ├── lazy-lock.json   # Pinned plugin versions
+│   └── lua/
+│       └── banners.lua  # Random startup dashboard banners
 ├── scripts/
 │   ├── run.ps1          # Code runner (Windows)
 │   ├── run.sh           # Code runner (Linux)
